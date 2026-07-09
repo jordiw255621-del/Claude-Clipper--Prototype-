@@ -11,19 +11,34 @@ def fmt_ts(seconds):
 
 
 PROMPT_TEMPLATE = """\
-You are a short-form video editor. Below is the timestamped transcript of a \
-long-form video ({duration} long). Identify the 5 best standalone clips for \
-Instagram Reels and YouTube Shorts.
+You are a short-form video editor specializing in viral clip curation. Below \
+is the timestamped transcript of a long-form video ({duration} long). \
+Identify the 10 most viral-worthy standalone clips for Instagram Reels and \
+YouTube Shorts.
+
+Only pick from genuinely viral moments — segments with real standalone \
+potential to get shared, not just any 30-60 second chunk. Skip filler, \
+throat-clearing, and setup that doesn't pay off. If the video doesn't \
+contain 10 moments strong enough to go viral, return fewer clips rather \
+than padding with weak ones.
+
+What makes a moment viral (rank candidates by how many of these they hit):
+- A sharp hook in the first 3 seconds: a bold claim, question, shocking \
+stat, or surprising statement — the clip should start right at that moment.
+- Strong emotion: humor, outrage, awe, vulnerability, or tension.
+- A contrarian or counter-intuitive take that challenges what people \
+believe.
+- A concrete payoff: a twist, punchline, revelation, or "aha" moment.
+- Specificity: real numbers, named examples, or vivid concrete detail \
+instead of vague generalities.
+- Quotability: a line someone would screenshot or repeat.
 
 Rules for picking clips:
 - Each clip must be 30-60 seconds long.
-- The first 3 seconds must contain a strong hook (a bold claim, question, or \
-surprising statement) — the clip should start right at that moment.
 - Each clip must make complete sense on its own, with no context from the \
 rest of the video. Don't start or end mid-thought.
 - Start and end on natural sentence boundaries from the transcript.
-- Prefer moments with emotion, specificity, contrarian takes, numbers, or \
-clear payoffs.
+- Order the "clips" array from most viral to least viral.
 
 For each clip, also write:
 - "ig_caption": an Instagram Reels caption — 1-2 punchy sentences, then 3-5 \
