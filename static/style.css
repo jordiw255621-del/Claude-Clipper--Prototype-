@@ -1,0 +1,190 @@
+/* ClipApp — dark, minimal, personal-tool vibes */
+
+:root {
+  --bg: #0f1115;
+  --card: #181b22;
+  --card-border: #262a34;
+  --text: #e6e8ee;
+  --muted: #8a91a3;
+  --accent: #7c5cff;
+  --accent-hover: #9277ff;
+  --error: #ff6b6b;
+  --ok: #4ade80;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  padding: 2rem 1rem 4rem;
+}
+
+header { text-align: center; margin-bottom: 2rem; }
+header h1 { font-size: 1.8rem; }
+.sub { color: var(--muted); font-size: 0.95rem; }
+
+main { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.hidden { display: none !important; }
+
+h2 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+
+/* ---- dropzone ---- */
+#dropzone {
+  border: 2px dashed var(--card-border);
+  border-radius: 10px;
+  padding: 3rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+#dropzone:hover, #dropzone.dragging {
+  border-color: var(--accent);
+  background: rgba(124, 92, 255, 0.06);
+}
+.dz-big { font-size: 1.15rem; font-weight: 600; }
+.dz-small { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+
+.file-name { color: var(--ok); font-size: 0.9rem; margin: 0.75rem 0; min-height: 1.2em; }
+
+.rights-note {
+  margin-top: 1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  border-left: 3px solid #b8963e;
+  padding-left: 0.6rem;
+}
+
+/* ---- buttons ---- */
+button {
+  font: inherit;
+  color: var(--text);
+  background: #232734;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 0.55rem 1.2rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button:hover:not(:disabled) { background: #2c3142; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+.row { display: flex; gap: 0.6rem; margin: 0.75rem 0; flex-wrap: wrap; }
+
+/* ---- progress log ---- */
+#log {
+  background: #0c0e12;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  max-height: 220px;
+  overflow-y: auto;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.log-line { padding: 1px 0; }
+.log-line:last-child { color: var(--text); }
+
+/* ---- paste step ---- */
+#prompt-preview {
+  background: #0c0e12;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 0.72rem;
+  white-space: pre-wrap;
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+}
+#response-box {
+  width: 100%;
+  background: #0c0e12;
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  resize: vertical;
+  margin-bottom: 0.75rem;
+}
+#response-box:focus { outline: none; border-color: var(--accent); }
+
+.error { color: var(--error); font-size: 0.85rem; margin-bottom: 0.75rem; }
+
+/* ---- results grid ---- */
+#results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0 1.5rem;
+}
+.clip-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.clip-card video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #000;
+  display: block;
+}
+.clip-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.clip-time { color: var(--muted); font-size: 0.75rem; }
+.clip-body h3 { font-size: 0.95rem; }
+
+.field { position: relative; }
+.field label {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+.field p { font-size: 0.82rem; padding-right: 3rem; }
+.copy-mini {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 0.68rem;
+  padding: 0.15rem 0.5rem;
+}
+
+.download-btn {
+  display: inline-block;
+  text-align: center;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+}
+.download-btn:hover { background: var(--accent-hover); }

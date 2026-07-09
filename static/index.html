@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClipApp — long-form → shorts</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>✂️ ClipApp</h1>
+    <p class="sub">Long-form video → Reels &amp; Shorts, locally.</p>
+  </header>
+
+  <main>
+    <!-- Step 1: upload -->
+    <section id="upload-section" class="card">
+      <div id="dropzone">
+        <p class="dz-big">Drop an .mp4 here</p>
+        <p class="dz-small">or click to choose a file</p>
+        <input type="file" id="file-input" accept=".mp4,.mov,.m4v,video/mp4" hidden>
+      </div>
+      <p id="file-name" class="file-name"></p>
+      <button id="process-btn" class="primary" disabled>Process</button>
+      <p class="rights-note">⚠️ Only clip content you have permission to clip and
+        monetize — e.g. it's enrolled in the clipping/affiliate campaign you're
+        working under.</p>
+    </section>
+
+    <!-- Progress log -->
+    <section id="progress-section" class="card hidden">
+      <h2 id="stage-label">Working…</h2>
+      <div id="log"></div>
+    </section>
+
+    <!-- Step 2: copy prompt / paste response -->
+    <section id="paste-section" class="card hidden">
+      <h2>🤝 Your turn</h2>
+      <p><strong>Prompt copied.</strong> Paste it into your Claude Pro chat, copy
+        the JSON response, and paste it below.</p>
+      <div class="row">
+        <button id="copy-prompt-btn">Copy prompt again</button>
+        <button id="show-prompt-btn">Show prompt</button>
+      </div>
+      <pre id="prompt-preview" class="hidden"></pre>
+      <textarea id="response-box" rows="10"
+        placeholder='Paste Claude&#39;s JSON response here…'></textarea>
+      <p id="paste-error" class="error hidden"></p>
+      <button id="continue-btn" class="primary">Continue</button>
+    </section>
+
+    <!-- Fatal error -->
+    <section id="error-section" class="card hidden">
+      <h2>💥 Something broke</h2>
+      <p id="error-message" class="error"></p>
+      <button id="restart-btn">Start over</button>
+    </section>
+
+    <!-- Results -->
+    <section id="results-section" class="hidden">
+      <h2>🎬 Your clips</h2>
+      <div id="results-grid"></div>
+      <button id="new-video-btn" class="primary">Process another video</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
