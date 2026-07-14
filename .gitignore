@@ -1,0 +1,9 @@
+__pycache__/
+venv/
+uploads/
+output/
+.DS_Store
+# credentials — never commit
+social_config.json
+tokens/
+client_secret*.json

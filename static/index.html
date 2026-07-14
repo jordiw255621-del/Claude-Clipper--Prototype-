@@ -7,12 +7,23 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- animated background -->
+  <div class="bg-fx" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
   <header>
     <h1>✂️ ClipApp</h1>
     <p class="sub">Long-form video → Reels &amp; Shorts, locally.</p>
+    <div class="mode-toggle">
+      <button id="mode-clip-btn" class="mode-btn active">✂️ Clip a video</button>
+      <button id="mode-lyric-btn" class="mode-btn">🎤 Lyric video</button>
+    </div>
   </header>
 
-  <main>
+  <main id="clip-app">
     <!-- Step 1: upload -->
     <section id="upload-section" class="card">
       <div id="dropzone">
@@ -21,6 +32,38 @@
         <input type="file" id="file-input" accept=".mp4,.mov,.m4v,video/mp4" hidden>
       </div>
       <p id="file-name" class="file-name"></p>
+
+      <div class="style-picker">
+        <label class="picker-label">Caption style</label>
+        <div class="style-options">
+          <label class="style-option">
+            <input type="radio" name="caption-style" value="highlight" checked>
+            <span class="style-demo">SO THE <em class="hl-yellow">SECRET</em> IS</span>
+            <span class="style-name">Yellow highlight — the standard viral look</span>
+          </label>
+          <label class="style-option">
+            <input type="radio" name="caption-style" value="green">
+            <span class="style-demo">SO THE <em class="hl-green">SECRET</em> IS</span>
+            <span class="style-name">Green highlight</span>
+          </label>
+          <label class="style-option">
+            <input type="radio" name="caption-style" value="wordpop">
+            <span class="style-demo big">SECRET</span>
+            <span class="style-name">Word pop — one big word at a time</span>
+          </label>
+          <label class="style-option">
+            <input type="radio" name="caption-style" value="sentence">
+            <span class="style-demo plain">So the secret is</span>
+            <span class="style-name">Classic sentences</span>
+          </label>
+        </div>
+      </div>
+
+      <label class="trim-toggle">
+        <input type="checkbox" id="trim-pauses-check">
+        Trim pauses &amp; filler words ("um"/"uh") — experimental
+      </label>
+
       <button id="process-btn" class="primary" disabled>Process</button>
       <p class="rights-note">⚠️ Only clip content you have permission to clip and
         monetize — e.g. it's enrolled in the clipping/affiliate campaign you're
@@ -30,7 +73,15 @@
     <!-- Progress log -->
     <section id="progress-section" class="card hidden">
       <h2 id="stage-label">Working…</h2>
-      <div id="log"></div>
+      <div class="terminal-window">
+        <div class="terminal-bar">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="terminal-title">clipapp — bash</span>
+        </div>
+        <div id="log" class="terminal-body">
+          <div class="log-line cursor-line"><span class="log-prompt">$</span><span class="cursor">▋</span></div>
+        </div>
+      </div>
     </section>
 
     <!-- Step 2: copy prompt / paste response -->
@@ -59,8 +110,111 @@
     <!-- Results -->
     <section id="results-section" class="hidden">
       <h2>🎬 Your clips</h2>
+
+      <div id="upload-bar" class="card">
+        <div class="upload-bar-row">
+          <span class="picker-label">Auto-upload to</span>
+          <label class="pf"><input type="checkbox" value="youtube" class="pf-check"> YouTube Shorts <span class="pf-state" data-pf="youtube"></span></label>
+          <label class="pf"><input type="checkbox" value="instagram" class="pf-check"> Instagram Reels <span class="pf-state" data-pf="instagram"></span></label>
+          <label class="pf"><input type="checkbox" value="tiktok" class="pf-check"> TikTok <span class="pf-state" data-pf="tiktok"></span></label>
+          <button id="upload-all-btn" class="primary">Upload all clips</button>
+        </div>
+        <p class="picker-hint">Titles, descriptions and hashtags are attached automatically.
+          Platforms marked "not set up" need credentials — see <code>SETUP_UPLOADS.md</code>.</p>
+      </div>
+
       <div id="results-grid"></div>
       <button id="new-video-btn" class="primary">Process another video</button>
+    </section>
+  </main>
+
+  <main id="lyric-app" class="hidden">
+    <!-- Step 1: upload -->
+    <section id="lyric-upload-section" class="card">
+      <div id="lyric-dropzone">
+        <p class="dz-big">Drop an .mp3 here</p>
+        <p class="dz-small">or click to choose a file</p>
+        <input type="file" id="lyric-file-input" accept=".mp3,audio/mpeg" hidden>
+      </div>
+      <p id="lyric-file-name" class="file-name"></p>
+
+      <div class="style-picker">
+        <label class="picker-label">Background</label>
+        <div class="style-options">
+          <label class="style-option">
+            <input type="radio" name="lyric-background" value="solid" checked>
+            <span class="style-name">Solid color</span>
+          </label>
+          <label class="style-option">
+            <input type="radio" name="lyric-background" value="gradient">
+            <span class="style-name">Gradient</span>
+          </label>
+          <label class="style-option">
+            <input type="radio" name="lyric-background" value="waveform">
+            <span class="style-name">Animated waveform</span>
+          </label>
+          <label class="style-option">
+            <input type="radio" name="lyric-background" value="image">
+            <span class="style-name">Your image</span>
+          </label>
+          <label class="style-option">
+            <input type="radio" name="lyric-background" value="image_blurred">
+            <span class="style-name">Your image, blurred</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="lyric-color-row" class="row lyric-option-row">
+        <label class="picker-label" for="lyric-bg-color">Background color</label>
+        <input type="color" id="lyric-bg-color" value="#1a1a2e">
+      </div>
+
+      <div id="lyric-image-row" class="row lyric-option-row hidden">
+        <label class="picker-label" for="lyric-image-input">Background image</label>
+        <input type="file" id="lyric-image-input" accept="image/*">
+      </div>
+
+      <button id="lyric-process-btn" class="primary" disabled>Process</button>
+      <p class="rights-note">⚠️ Only use audio you have the rights to.
+        Whisper transcribes sung vocals less reliably than speech — you'll
+        get a chance to fix any misheard lyrics before rendering.</p>
+    </section>
+
+    <!-- Progress log -->
+    <section id="lyric-progress-section" class="card hidden">
+      <h2 id="lyric-stage-label">Working…</h2>
+      <div class="terminal-window">
+        <div class="terminal-bar">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="terminal-title">clipapp — bash</span>
+        </div>
+        <div id="lyric-log" class="terminal-body">
+          <div class="log-line cursor-line"><span class="log-prompt">$</span><span class="cursor">▋</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: review transcript -->
+    <section id="lyric-review-section" class="card hidden">
+      <h2>📝 Review the lyrics</h2>
+      <p>Whisper isn't always accurate on sung vocals — fix any misheard
+        words below (keep one lyric line per line), then hit Render.</p>
+      <textarea id="lyric-transcript-box" rows="10"></textarea>
+      <button id="lyric-render-btn" class="primary">Render</button>
+    </section>
+
+    <!-- Fatal error -->
+    <section id="lyric-error-section" class="card hidden">
+      <h2>💥 Something broke</h2>
+      <p id="lyric-error-message" class="error"></p>
+      <button id="lyric-restart-btn">Start over</button>
+    </section>
+
+    <!-- Results -->
+    <section id="lyric-results-section" class="hidden">
+      <h2>🎬 Your lyric video</h2>
+      <div id="lyric-results-grid"></div>
+      <button id="lyric-new-btn" class="primary">Make another lyric video</button>
     </section>
   </main>
 

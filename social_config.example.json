@@ -1,0 +1,17 @@
+{
+  "youtube": {
+    "client_secret_file": "~/Downloads/client_secret_XXXX.json",
+    "privacy": "public",
+    "category_id": "22"
+  },
+  "instagram": {
+    "access_token": "PASTE_LONG_LIVED_TOKEN",
+    "ig_user_id": "PASTE_IG_USER_ID"
+  },
+  "tiktok": {
+    "client_key": "PASTE_CLIENT_KEY",
+    "client_secret": "PASTE_CLIENT_SECRET",
+    "redirect_uri": "https://example.com/callback",
+    "privacy_level": "SELF_ONLY"
+  }
+}

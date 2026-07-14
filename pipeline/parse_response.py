@@ -159,6 +159,20 @@ def parse_clips(text, video_duration=0):
         if video_duration:
             end = min(end, video_duration)
 
+        clip_len = end - start
+        if not (15 <= clip_len <= 65):
+            raise ParseError(
+                f"Clip {i}: is {clip_len:.0f}s long, but clips must be "
+                f"between 15 and 60 seconds. Ask Claude to fix the "
+                f"start/end timestamps, then paste the new response."
+            )
+
+        virality_score = raw.get("virality_score")
+        try:
+            virality_score = float(virality_score) if virality_score is not None else None
+        except (TypeError, ValueError):
+            virality_score = None
+
         clips.append({
             "start": start,
             "end": end,
@@ -166,6 +180,29 @@ def parse_clips(text, video_duration=0):
             "ig_caption": str(raw.get("ig_caption", "")).strip(),
             "yt_title": str(raw.get("yt_title", "")).strip(),
             "yt_description": str(raw.get("yt_description", "")).strip(),
+            "tt_caption": str(raw.get("tt_caption", raw.get("ig_caption", ""))).strip(),
+            "virality_score": virality_score,
+            "why": str(raw.get("why", "")).strip(),
         })
 
+    _check_overlaps(clips)
     return clips
+
+
+def _check_overlaps(clips, max_overlap_frac=0.5):
+    """Flag clips whose ranges overlap by more than half the shorter clip's
+    length — usually means Claude picked near-duplicate moments."""
+    for i in range(len(clips)):
+        for j in range(i + 1, len(clips)):
+            a, b = clips[i], clips[j]
+            overlap = min(a["end"], b["end"]) - max(a["start"], b["start"])
+            if overlap <= 0:
+                continue
+            shorter = min(a["end"] - a["start"], b["end"] - b["start"])
+            if overlap > shorter * max_overlap_frac:
+                raise ParseError(
+                    f"Clips {i + 1} and {j + 1} overlap heavily (both around "
+                    f"{a['start']:.0f}s-{a['end']:.0f}s and "
+                    f"{b['start']:.0f}s-{b['end']:.0f}s) — ask Claude to pick "
+                    f"more distinct moments, then paste the new response."
+                )

@@ -26,6 +26,34 @@ header { text-align: center; margin-bottom: 2rem; }
 header h1 { font-size: 1.8rem; }
 .sub { color: var(--muted); font-size: 0.95rem; }
 
+.mode-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.mode-btn {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.mode-btn.active {
+  color: #fff;
+  border-color: var(--accent);
+  background: rgba(124, 92, 255, 0.12);
+}
+
+.lyric-option-row {
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.lyric-option-row .picker-label { margin: 0; }
+
 main { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
 
 .card {
@@ -88,20 +116,54 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 
 .row { display: flex; gap: 0.6rem; margin: 0.75rem 0; flex-wrap: wrap; }
 
-/* ---- progress log ---- */
-#log {
-  background: #0c0e12;
+/* ---- progress log / terminal ---- */
+.terminal-window {
   border: 1px solid var(--card-border);
   border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.terminal-bar {
+  background: #1c1f27;
+  padding: 0.45rem 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--card-border);
+}
+.terminal-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-red { background: #ff5f56; }
+.dot-yellow { background: #ffbd2e; }
+.dot-green { background: #27c93f; }
+.terminal-title {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-family: "SF Mono", Menlo, monospace;
+}
+#log {
+  background: #0a0c10;
   padding: 0.75rem;
-  max-height: 220px;
+  max-height: 260px;
   overflow-y: auto;
   font-family: "SF Mono", Menlo, monospace;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: #6fdc8c;
 }
-.log-line { padding: 1px 0; }
-.log-line:last-child { color: var(--text); }
+.log-line { padding: 1px 0; white-space: pre-wrap; word-break: break-word; }
+.log-line:not(.cursor-line):last-of-type { color: #a8f5bd; }
+.log-time { color: var(--muted); margin-right: 0.5rem; }
+.log-prompt { color: #4ade80; font-weight: 700; margin-right: 0.4rem; }
+.cursor-line { padding-top: 3px; }
+.cursor {
+  display: inline-block;
+  color: #a8f5bd;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
 
 /* ---- paste step ---- */
 #prompt-preview {
@@ -156,6 +218,19 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .clip-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .clip-time { color: var(--muted); font-size: 0.75rem; }
 .clip-body h3 { font-size: 0.95rem; }
+.score-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+.clip-why {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-style: italic;
+  margin: -0.2rem 0 0;
+}
 
 .field { position: relative; }
 .field label {
@@ -188,3 +263,277 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
   margin-top: 0.25rem;
 }
 .download-btn:hover { background: var(--accent-hover); }
+
+.trim-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0.75rem 0;
+  cursor: pointer;
+}
+.trim-toggle input { cursor: pointer; }
+
+/* ---- caption style picker ---- */
+.style-picker { margin: 1rem 0; }
+.picker-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.style-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.6rem;
+}
+.style-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: #0c0e12;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.style-option:hover { border-color: var(--accent); }
+.style-option:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(124, 92, 255, 0.08);
+}
+.style-option input { display: none; }
+.style-demo {
+  font-family: "Arial Black", "Helvetica Neue", sans-serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #fff;
+  text-shadow: 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000;
+  letter-spacing: 0.02em;
+}
+.style-demo em { font-style: normal; }
+.style-demo .hl-yellow { color: #ffe600; }
+.style-demo .hl-green { color: #2eff5e; }
+.style-demo.big { font-size: 1.25rem; }
+.style-demo.plain { font-weight: 700; text-shadow: 1px 1px 0 #000; }
+.style-name { font-size: 0.72rem; color: var(--muted); }
+.picker-hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem; }
+
+/* ---- upload bar / status ---- */
+#upload-bar { margin: 1rem 0; }
+.upload-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.upload-bar-row .picker-label { margin: 0; }
+.pf { font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem; }
+.pf-state { font-size: 0.68rem; color: var(--muted); }
+.pf-state.pf-ok { color: var(--ok); }
+.upload-one { margin-top: 0.25rem; font-size: 0.85rem; }
+.upload-status { display: flex; flex-direction: column; gap: 0.2rem; }
+.u-row { font-size: 0.78rem; }
+.u-row a { color: var(--accent-hover); }
+.u-done { color: var(--ok); }
+.u-err { color: var(--error); }
+.u-busy { color: var(--muted); }
+.u-detail { color: var(--error); margin-left: 0.4rem; font-size: 0.72rem; }
+
+/* ============================================================ visual polish
+   Animated background, entrance animations, and micro-interactions.
+   Everything is GPU-friendly (transform/opacity only) and respects
+   prefers-reduced-motion. */
+
+/* ---- animated background blobs ---- */
+.bg-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% -20%, #171a26 0%, var(--bg) 55%);
+}
+.blob {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.16;
+  will-change: transform;
+}
+.blob-1 {
+  background: #7c5cff;
+  top: -20vmax; left: -12vmax;
+  animation: drift-1 26s ease-in-out infinite alternate;
+}
+.blob-2 {
+  background: #2563eb;
+  bottom: -25vmax; right: -15vmax;
+  animation: drift-2 32s ease-in-out infinite alternate;
+}
+.blob-3 {
+  background: #d946ef;
+  top: 35%; left: 55%;
+  width: 35vmax; height: 35vmax;
+  opacity: 0.10;
+  animation: drift-3 40s ease-in-out infinite alternate;
+}
+@keyframes drift-1 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(12vmax, 8vmax) scale(1.15); }
+}
+@keyframes drift-2 {
+  from { transform: translate(0, 0) scale(1.1); }
+  to   { transform: translate(-10vmax, -9vmax) scale(0.95); }
+}
+@keyframes drift-3 {
+  from { transform: translate(0, 0) rotate(0deg) scale(1); }
+  to   { transform: translate(-14vmax, 6vmax) rotate(40deg) scale(1.2); }
+}
+
+/* ---- header shimmer ---- */
+header h1 {
+  background: linear-gradient(100deg,
+    #e6e8ee 20%, #b9a6ff 40%, #7c5cff 50%, #b9a6ff 60%, #e6e8ee 80%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 120% 0; }
+  to   { background-position: -120% 0; }
+}
+
+/* ---- section / card entrance ---- */
+.card, #results-grid .clip-card {
+  animation: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#results-grid .clip-card:nth-child(2) { animation-delay: 0.06s; }
+#results-grid .clip-card:nth-child(3) { animation-delay: 0.12s; }
+#results-grid .clip-card:nth-child(4) { animation-delay: 0.18s; }
+#results-grid .clip-card:nth-child(5) { animation-delay: 0.24s; }
+#results-grid .clip-card:nth-child(n+6) { animation-delay: 0.3s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- card ambience ---- */
+.card {
+  background: linear-gradient(180deg, #1a1d26 0%, var(--card) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
+              0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- buttons: lift, press, glow ---- */
+button, .download-btn {
+  transition: background 0.15s, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s, border-color 0.15s;
+}
+button:hover:not(:disabled), .download-btn:hover {
+  transform: translateY(-1px);
+}
+button:active:not(:disabled), .download-btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.05s;
+}
+button.primary, .download-btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(124, 92, 255, 0.28);
+}
+button.primary:hover:not(:disabled), .download-btn:hover {
+  box-shadow: 0 6px 26px rgba(124, 92, 255, 0.45);
+}
+/* sweeping sheen across primary buttons */
+button.primary::after, .download-btn::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -80%;
+  width: 50%; height: 100%;
+  background: linear-gradient(105deg, transparent,
+    rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+  pointer-events: none;
+}
+button.primary:hover:not(:disabled)::after, .download-btn:hover::after {
+  left: 130%;
+}
+
+/* ---- dropzone: breathing border + icon float ---- */
+#dropzone {
+  position: relative;
+  animation: breathe 3.5s ease-in-out infinite;
+}
+#dropzone:hover, #dropzone.dragging {
+  animation-play-state: paused;
+  transform: scale(1.01);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.12),
+              0 0 40px rgba(124, 92, 255, 0.15) inset;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+@keyframes breathe {
+  0%, 100% { border-color: var(--card-border); }
+  50%      { border-color: #3d3566; }
+}
+.dz-big { animation: floaty 4s ease-in-out infinite; }
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* ---- style picker: lift on hover, pop when chosen ---- */
+.style-option {
+  transition: border-color 0.15s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s, background 0.15s;
+}
+.style-option:hover { transform: translateY(-2px); }
+.style-option:has(input:checked) {
+  box-shadow: 0 0 0 1px var(--accent), 0 6px 20px rgba(124, 92, 255, 0.2);
+}
+.style-option:has(input:checked) .style-demo {
+  animation: pick-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pick-pop {
+  0%   { transform: scale(0.92); }
+  60%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* ---- clip cards: hover lift ---- */
+.clip-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s;
+}
+.clip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45),
+              0 0 0 1px rgba(124, 92, 255, 0.35);
+}
+
+/* ---- stage label pulse while working ---- */
+#stage-label { animation: soft-pulse 2.2s ease-in-out infinite; }
+@keyframes soft-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.65; }
+}
+
+/* ---- upload status rows fade in ---- */
+.u-row { animation: rise 0.3s ease both; }
+
+/* ---- calm mode ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

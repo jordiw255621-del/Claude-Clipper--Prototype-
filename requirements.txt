@@ -3,3 +3,7 @@ openai-whisper
 pyperclip
 # <5 required: OpenCV 5.0 removed CascadeClassifier + bundled Haar cascades
 opencv-python<5
+# auto-upload
+requests
+google-api-python-client
+google-auth-oauthlib
